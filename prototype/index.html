@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ch'ixi · Prototipo</title>
+<style>
+/* VOICE: nocturno y sereno. IDEA: una consola de juego frente al salar de noche.
+   PICTURE: el propio juego, centrado. COLOUR and TYPE: azul noche, sal blanca y el ambar de la antorcha;
+   Georgia para la voz de la abuela, sistema para la interfaz. LAYOUT: lienzo 16:9 con HUD encima. */
+:root{color-scheme:dark;--night:#070b18;--ink:#e9ecf6;--dim:#9aa3bd;--amber:#ffc46b;--line:rgba(233,236,246,.16)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--night);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+#wrap{position:relative;width:min(100vw,calc(100vh*16/9));aspect-ratio:16/9;margin:auto;top:50%;transform:translateY(-50%)}
+canvas{display:block;width:100%;height:100%;image-rendering:auto;outline:none}
+#hud{position:absolute;left:2.2%;top:3%;display:flex;gap:18px;align-items:center;pointer-events:none}
+.meter{width:clamp(110px,18vw,190px)}
+.meter small,.stat small{display:block;font-size:11px;letter-spacing:.04em;color:var(--dim)}
+.bar{height:8px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:3px}
+#resin{height:100%;background:linear-gradient(90deg,#ff9d3b,#ffd27a);transition:width .15s}
+#resin.low{background:#ff5a4a;animation:blink .6s infinite alternate}
+@keyframes blink{to{opacity:.45}}
+.stat b{font-size:15px;font-variant-numeric:tabular-nums}
+#torchTag{font-size:12px;padding:3px 9px;border:1px solid var(--line);border-radius:20px;color:var(--dim)}
+#torchTag.lit{color:var(--amber);border-color:var(--amber)}
+#saveTag{position:absolute;right:2.2%;top:3.4%;font-size:11px;color:var(--dim)}
+#hint{position:absolute;left:50%;top:11%;transform:translateX(-50%);max-width:70%;text-align:center;font:italic 16px/1.4 Georgia,serif;color:#f5e6c8;opacity:0;transition:opacity .6s;text-shadow:0 1px 6px #000}
+#hint.show{opacity:.92}
+#toast{position:absolute;z-index:5;left:50%;bottom:6%;transform:translate(-50%,10px);padding:9px 16px;border-radius:8px;background:rgba(10,14,30,.88);border:1px solid var(--line);font-size:14px;opacity:0;transition:.3s;pointer-events:none;white-space:nowrap}
+#toast.show{opacity:1;transform:translate(-50%,0)} #toast.warn{border-color:#ff8a5a;color:#ffd0b8} #toast.info{border-color:#8fb8ff}
+#telemetry{position:absolute;right:2.2%;top:9%;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;background:rgba(5,8,20,.85);border:1px solid var(--line);padding:10px 12px;border-radius:6px;white-space:pre;display:none}
+#telemetry.on{display:block}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(ellipse at 50% 120%,rgba(255,196,107,.16),transparent 60%),rgba(5,8,20,.78);text-align:center;padding:20px}
+.screen.on{display:flex}
+.screen h1{font:400 clamp(44px,9vw,92px)/1 Georgia,serif;letter-spacing:.06em;margin:0}
+.screen h2{font:400 clamp(26px,4vw,40px)/1.1 Georgia,serif;margin:0}
+.screen p{margin:0;color:var(--dim);max-width:520px}
+.btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+button{font:inherit;min-height:44px;padding:0 20px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);cursor:pointer}
+button.main{background:var(--amber);color:#1b1206;border-color:var(--amber);font-weight:600}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.keys{font-size:13px;color:var(--dim)} .keys kbd{font:12px ui-monospace,monospace;border:1px solid var(--line);border-radius:4px;padding:1px 6px;color:var(--ink)}
+#touch{position:absolute;inset:auto 0 3% 0;display:none;justify-content:space-between;padding:0 3%;pointer-events:none}
+#touch div{display:flex;gap:10px} #touch button{pointer-events:auto;width:58px;height:58px;padding:0;border-radius:50%;background:rgba(255,255,255,.1);font-size:13px}
+@media (pointer:coarse){#touch{display:flex}}
+@media (prefers-reduced-motion:reduce){#resin.low{animation:none}}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="game" width="960" height="540" tabindex="0" aria-label="Juego Ch'ixi"></canvas>
+  <div id="hud">
+    <div class="meter"><small>RESINA <span id="resinVal">100</span></small><div class="bar"><div id="resin" style="width:100%"></div></div></div>
+    <span id="torchTag">Antorcha apagada</span>
+    <div class="stat"><small>APACHETA</small><b id="apa">0 / 3</b></div>
+    <div class="stat"><small>TIEMPO</small><b id="clock">0.0 s</b></div>
+  </div>
+  <div id="saveTag"></div>
+  <div id="hint"></div>
+  <div id="toast"></div>
+  <div id="telemetry"></div>
+  <div id="touch">
+    <div><button data-key="ArrowLeft" aria-label="Izquierda">◀</button><button data-key="ArrowRight" aria-label="Derecha">▶</button></div>
+    <div><button data-key="KeyE" aria-label="Antorcha">Luz</button><button data-key="Space" aria-label="Saltar">Salto</button></div>
+  </div>
+
+  <section class="screen on" id="title">
+    <h1>CH'IXI</h1>
+    <p>Zona 1 · Orilla de Colchani. Cruza el salar inundado: el camino solo existe en el reflejo de tu antorcha.</p>
+    <div class="btns"><button class="main" id="btnContinue" disabled>Continuar</button><button id="btnNew">Nueva partida</button></div>
+    <p class="keys"><kbd>←</kbd><kbd>→</kbd> caminar · <kbd>Espacio</kbd> saltar · <kbd>E</kbd> antorcha · <kbd>P</kbd> pausa · <kbd>F3</kbd> telemetría</p>
+  </section>
+  <section class="screen" id="pause">
+    <h2>Pausa</h2>
+    <div class="btns"><button class="main" id="btnResume">Seguir</button><button id="btnRestart">Volver a la apacheta</button></div>
+    <p class="keys">Demostración técnica: <kbd>F3</kbd> telemetría · <kbd>F4</kbd> carga simulada · <kbd>F8</kbd> inyectar un fallo</p>
+  </section>
+  <section class="screen" id="end">
+    <h2>Llegaste a la otra orilla</h2>
+    <p id="endStats"></p>
+    <div class="btns"><button class="main" id="btnAgain">Jugar de nuevo</button><button id="btnTitle">Menú</button></div>
+  </section>
+</div>
+<script src="dist/game.js"></script>
+</body>
+</html>

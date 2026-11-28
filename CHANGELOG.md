@@ -1,5 +1,16 @@
 # Registro de cambios
 
+## v2.0 (2026-11-28)
+
+Prototipo jugable del proyecto final.
+
+- Zona 1 jugable en el navegador (`prototype/dist/chixi.html`).
+- Patrones nuevos: Object Pool, Facade, Command y Observer, junto con State, Adapter y Factory Method.
+- Seguridad: guardado firmado con HMAC-SHA256 y validacion por lista blanca (RNF-01).
+- Disponibilidad: respaldo A/B, almacenamiento en memoria si el navegador bloquea el guardado y aislamiento de fallos por cuadro (RNF-02).
+- Tiempo real: paso fijo de 1/60 s y calidad del reflejo adaptativa (RNF-03).
+- 28 pruebas con node:test, agregadas a la integracion continua.
+
 ## v1.1 (2026-11-11)
 
 Linea base de proceso para la auditoria CMMI.

@@ -1,0 +1,13 @@
+{
+  "name": "chixi-prototipo",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Prototipo jugable del vertical slice de Ch'ixi: patrones, seguridad y robustez",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "build": "esbuild src/main.js --bundle --format=iife --minify --outfile=dist/game.js && node tools/inline.mjs",
+    "dev": "esbuild src/main.js --bundle --format=iife --outfile=dist/game.js --watch"
+  },
+  "devDependencies": { "esbuild": "0.24.0" }
+}

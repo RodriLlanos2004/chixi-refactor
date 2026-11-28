@@ -1,4 +1,4 @@
-# Chixi: refactorizacion y patrones de diseno (v1.1)
+# Chixi: refactorizacion y patrones de diseno (v2.0)
 
 [![CI](https://github.com/RodriLlanos2004/chixi-refactor/actions/workflows/ci.yml/badge.svg)](https://github.com/RodriLlanos2004/chixi-refactor/actions/workflows/ci.yml)
 
@@ -14,6 +14,7 @@ la comparativa sea verificable.
 | `src/After/Platforms.cs` | Factory Method |
 | `src/After/GameSession.cs` | Coordinador del cuadro |
 | `Program.cs` | Ejecuta ambas versiones y compara |
+| `prototype/` | Prototipo jugable v2.0 en el navegador ([ver README](prototype/README.md)) |
 
 ## Ejecutar
 
@@ -29,6 +30,20 @@ Requiere .NET 8. Sin dependencias externas.
 | Comportamiento | State | Objeto Dios, metodo largo, tres banderas booleanas |
 | Estructural | Adapter | Envidia de atributos y sondeo O(n) por cuadro |
 | Creacional | Factory Method | Instanciacion directa de clases concretas |
+
+## Prototipo jugable (v2.0)
+
+`prototype/dist/chixi.html` es la Zona 1 jugable sin instalar nada. Agrega cuatro
+patrones al catalogo y los mecanismos de seguridad y disponibilidad del proyecto final:
+
+| Categoria | Patron | Para que |
+|---|---|---|
+| Creacional | Object Pool | Chispas y ondas sin crear objetos por cuadro |
+| Estructural | Facade | Guardado: firma, validacion, respaldo y recuperacion detras de save() y load() |
+| Comportamiento | Command | Entrada reasignable, grabable y reproducible |
+| Comportamiento | Observer | Bus de eventos que aisla los errores de cada suscriptor |
+
+    cd prototype && npm ci && npm test
 
 ## Resultado medido
 

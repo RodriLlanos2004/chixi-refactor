@@ -33,3 +33,30 @@ jobs:
         with:
           name: bench-ci
           path: metrics/bench-ci.csv
+
+  prototype:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: prototype
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Pruebas del prototipo (patrones, seguridad, disponibilidad, tiempo real)
+        run: npm test
+
+      - name: Empaquetar el juego en un solo HTML
+        run: npm run build
+
+      - name: Publicar el build jugable
+        uses: actions/upload-artifact@v4
+        with:
+          name: chixi-prototipo
+          path: prototype/dist/chixi.html

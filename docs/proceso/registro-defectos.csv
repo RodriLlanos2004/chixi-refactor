@@ -5,3 +5,6 @@ DEF-03,2026-11-11,"Las pruebas Jest de antorcha validan un modelo distinto a Tor
 DEF-04,2026-11-11,"Rama remota claude/sharp-darwin-vhinn5 fuera del alcance: agrega una skill de Remotion sin relacion con el juego",Configuracion,Gestion de configuracion,Auditoria,Baja,1,Abierto,Eliminar la rama remota,git branch -r
 DEF-05,2026-11-11,"No existe verificacion automatica: ningun cambio se compila ni se prueba antes de integrarse",Proceso,Planeacion,Auditoria,Media,1,Cerrado,.github/workflows/ci.yml,Ejecucion de Actions
 DEF-06,2026-11-11,"Requisito de duracion del salto ambiguo: 0.45 s no es multiplo de 16 ms y la prueba T05 esperaba 28 cuadros en vez de 29",Requisitos,Requisitos,Prueba unitaria,Baja,1,Cerrado,REQ-03 aclarado,T05
+DEF-07,2026-11-28,"El monolito no cancelaba su desvanecimiento si la luz volvia a encenderse antes de 0.35 s",Logica,Construccion,Revision de codigo,Media,1,Cerrado,onLight reinicia fadeTimer,prueba 13
+DEF-08,2026-11-28,"Los avisos quedaban ocultos detras de las pantallas de titulo y pausa",Interfaz,Construccion,Prueba de sistema en navegador,Baja,1,Cerrado,z-index propio para #toast,escenario guardado alterado
+DEF-09,2026-11-28,"npm test apuntaba a la carpeta test/ y node no encontraba las pruebas",Configuracion,Construccion,Ejecucion local,Baja,1,Cerrado,patron test/*.test.js,npm test
