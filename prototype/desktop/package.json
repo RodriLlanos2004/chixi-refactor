@@ -1,0 +1,19 @@
+{
+  "name": "chixi",
+  "productName": "Chixi",
+  "version": "2.0.0",
+  "description": "Ch'ixi: Zona 1, Orilla de Colchani (prototipo jugable)",
+  "author": "Rodrigo Sebastian Llanos Yañez",
+  "license": "UNLICENSED",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "pack:win": "node build.mjs"
+  },
+  "devDependencies": {
+    "@electron/packager": "18.3.6",
+    "electron": "33.2.1",
+    "resedit": "2.0.3"
+  }
+}
